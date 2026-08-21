@@ -5,6 +5,7 @@
 #include "network.h"
 #include <WiFi.h>
 #include "telemetry.h"
+#include "http_client.h"
 
 void printWeather(const WeatherReading& reading) {
     Serial.print("Temperature: ");
@@ -59,12 +60,17 @@ void setup() {
 
 void loop() {
     WeatherReading reading = readWeather();
+
     printWeather(reading);
 
-    String telemetryJson = createTelemetryJson(reading, WiFi.RSSI());
-    
+    String telemetryJson =
+        createTelemetryJson(reading, WiFi.RSSI());
+
     Serial.println("JSON observation:");
     Serial.println(telemetryJson);
+
+    sendObservation(telemetryJson);
+
     Serial.println();
 
     delay(5000);
