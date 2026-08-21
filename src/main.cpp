@@ -2,6 +2,7 @@
 
 #include "sensors.h"
 #include "weather.h"
+#include "network.h"
 
 void printWeather(const WeatherReading& reading) {
     Serial.print("Temperature: ");
@@ -45,6 +46,12 @@ void setup() {
     }
 
     Serial.println("BME280 sensor initialized successfully.");
+    Serial.println();
+
+    if (connectToWiFi()) {
+        printWiFiStatus();
+    }
+
     Serial.println();
 }
 
