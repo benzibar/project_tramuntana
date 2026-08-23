@@ -1,6 +1,14 @@
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify, request
+
+from database import (
+    get_latest_observation,
+    initialise_database,
+    insert_observation,
+)
 
 app = Flask(__name__)
+
+initialise_database()
 
 
 @app.post("/api/observations")
@@ -10,9 +18,23 @@ def receive_observation():
     print("Received observation:")
     print(data)
 
+    insert_observation(data)
+
     return jsonify({
         "status": "ok"
     })
+
+
+@app.get("/api/observations/latest")
+def latest_observation():
+    observation = get_latest_observation()
+
+    if observation is None:
+        return jsonify({
+            "error": "No observations available"
+        }), 404
+
+    return jsonify(observation)
 
 
 if __name__ == "__main__":

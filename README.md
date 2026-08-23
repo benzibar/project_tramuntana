@@ -1,738 +1,722 @@
-# Project Tramuntana
+### **Project Tramuntana**
 
-# 
 
-# A shoestring-budget, solar-powered, networked weather station built
 
-# around an ESP32, with a local server for data storage, APIs and a future
+A shoestring-budget, solar-powered, networked weather station built around an ESP32, with a local server for data storage, APIs and a future web/app dashboard.
 
-# web/app dashboard.
 
-# 
 
-# Project goals
+### **Project goals**
 
-# 
 
-# Tramuntana is intended to become a permanent outdoor weather station
 
-# mounted at my house. The main station will:
+Tramuntana is intended to become a permanent outdoor weather station mounted at my house. The main station will:
 
-# 
 
-# Measure temperature
 
-# 
+* Measure temperature
 
-# Measure relative humidity
 
-# 
 
-# Measure atmospheric pressure
+* Measure relative humidity
 
-# 
 
-# Calculate dew point
 
-# 
+* Measure atmospheric pressure
 
-# Calculate absolute humidity
 
-# 
 
-# Operate from solar/battery power
+* Calculate dew point
 
-# 
 
-# Send observations over Wi-Fi
 
-# 
+* Calculate absolute humidity
 
-# Store long-term observations locally
 
-# 
 
-# Provide a web/app dashboard for current and historical conditions
+* Operate from solar/battery power
 
-# 
 
-# Remain inexpensive and use existing hardware where practical
 
-# 
+* Send observations over Wi-Fi
 
-# Future expansion may include a remote wind station and other sensors
 
-# communicating with the main system over LoRa.
 
-# 
+* Store long-term observations locally
 
-# Architecture
 
-# 
 
-# OUTDOOR STATION
+* Provide a web/app dashboard for current and historical conditions
 
-# 
 
-# BME280
 
-# &#x20;  |
+* Remain inexpensive and use existing hardware where practical
 
-# &#x20;  | I2C
 
-# &#x20;  v
 
-# XIAO ESP32C3
+* Future expansion may include a remote wind station and other sensors
 
-# &#x20;  |
+communicating with the main system over LoRa.
 
-# &#x20;  | Wi-Fi / HTTP / JSON
 
-# &#x20;  v
 
-# 
+### **Architecture**
 
-# SERVER
 
-# 
 
-# Windows development server
+OUTDOOR STATION
 
-# &#x20;       |
 
-# &#x20;       | later deployed to
 
-# &#x20;       v
+BME280
 
-# Raspberry Pi 3B+
+&#x20;  |
 
-# &#x20;  |
+&#x20;  | I2C
 
-# &#x20;  +-- Flask API
+&#x20;  v
 
-# &#x20;  +-- SQLite database
+XIAO ESP32C3
 
-# &#x20;  +-- future dashboard
+&#x20;  |
 
-# 
+&#x20;  | Wi-Fi / HTTP / JSON
 
-# The project is being developed Windows-first. The Raspberry Pi 3B+ is
+&#x20;  v
 
-# the planned permanent server once the server software is sufficiently
 
-# mature.
 
-# 
+SERVER
 
-# Hardware
 
-# 
 
-# Current
+Windows development server
 
-# 
+&#x20;       |
 
-# Seeed Studio XIAO ESP32C3
+&#x20;       | later deployed to
 
-# 
+&#x20;       v
 
-# Wi-Fi
+Raspberry Pi 3B+
 
-# 
+&#x20;  |
 
-# External antenna
+&#x20;  +-- Flask API
 
-# 
+&#x20;  +-- SQLite database
 
-# Arduino framework
+&#x20;  +-- future dashboard
 
-# 
 
-# Pimoroni BME280 breakout
 
-# 
+The project is being developed Windows-first. The Raspberry Pi 3B+ is the planned permanent server once the server software is sufficiently mature.
 
-# Temperature
 
-# 
 
-# Relative humidity
+### **Hardware**
 
-# 
 
-# Atmospheric pressure
 
-# 
+#### *Current*
 
-# Raspberry Pi 3B+
 
-# 
 
-# Planned permanent Tramuntana server
+Seeed Studio XIAO ESP32C3
 
-# 
 
-# Bambu P1S
 
-# 
+Wi-Fi
 
-# Planned PETG outdoor enclosure and sensor/radiation-shield
 
-# components
 
-# 
+External antenna
 
-# Planned
 
-# 
 
-# Solar panel
+Arduino framework
 
-# 
 
-# Battery
 
-# 
+Pimoroni BME280 breakout
 
-# Solar charging/power-management hardware
 
-# 
 
-# Battery-voltage monitoring
+Temperature
 
-# 
 
-# Permanent perfboard electronics assembly
 
-# 
+Relative humidity
 
-# Ventilated/radiation-shielded BME280 installation
 
-# 
 
-# Additional environmental sensors where useful
+Atmospheric pressure
 
-# 
 
-# Remote LoRa wind sensor on the garage roof
 
-# 
+Raspberry Pi 3B+
 
-# The XIAO and BME280 currently form a development prototype. The
 
-# permanent station will use a soldered perfboard assembly before any
 
-# possible later custom PCB design.
+Planned permanent Tramuntana server
 
-# 
 
-# Firmware
 
-# 
+Bambu P1S
 
-# The station firmware uses PlatformIO with the Arduino framework.
 
-# 
 
-# Current module structure:
+Planned PETG outdoor enclosure and sensor/radiation-shield
 
-# 
+components
 
-# include/
 
-# |-- http\_client.h
 
-# |-- network.h
+#### *Planned*
 
-# |-- sensors.h
 
-# |-- secrets.h        # local only; ignored by Git
 
-# |-- telemetry.h
+Solar panel
 
-# `-- weather.h
 
-# 
 
-# src/
+Battery
 
-# |-- http\_client.cpp
 
-# |-- main.cpp
 
-# |-- network.cpp
+Solar charging/power-management hardware
 
-# |-- sensors.cpp
 
-# |-- telemetry.cpp
 
-# `-- weather.cpp
+Battery-voltage monitoring
 
-# 
 
-# Module responsibilities
 
-# 
+Permanent perfboard electronics assembly
 
-# sensors
 
-# Initialises the BME280 over I2C and obtains the raw environmental
 
-# measurements.
+Ventilated/radiation-shielded BME280 installation
 
-# 
 
-# weather
 
-# Defines WeatherReading and calculates derived meteorological values
+Additional environmental sensors where useful
 
-# such as dew point and absolute humidity.
 
-# 
 
-# network
+Remote LoRa wind sensor on the garage roof
 
-# Connects the ESP32 to Wi-Fi and reports connection information including
 
-# RSSI.
 
-# 
+The XIAO and BME280 currently form a development prototype. The
 
-# telemetry
+permanent station will use a soldered perfboard assembly before any
 
-# Converts a WeatherReading into a structured JSON observation.
+possible later custom PCB design.
 
-# 
 
-# http\_client
 
-# Sends JSON observations to the Tramuntana server using HTTP POST.
+### **Firmware**
 
-# 
 
-# Weather observations
 
-# 
+The station firmware uses PlatformIO with the Arduino framework.
 
-# A typical observation currently looks like:
 
-# 
 
-# {
+Current module structure:
 
-# &#x20; "station\_id": "tramuntana-main-01",
 
-# &#x20; "temperatureC": 24.52,
 
-# &#x20; "humidityPct": 36.4,
+include/
 
-# &#x20; "pressureHpa": 1017.1,
+|-- http\_client.h
 
-# &#x20; "dewPointC": 8.6,
+|-- network.h
 
-# &#x20; "absoluteHumidityGm3": 8.2,
+|-- sensors.h
 
-# &#x20; "wifiRssi": -51
+|-- secrets.h        # local only; ignored by Git
 
-# }
+|-- telemetry.h
 
-# 
+`-- weather.h
 
-# The BME280 has been successfully detected on I2C address 0x76.
 
-# 
 
-# Server
+src/
 
-# 
+|-- http\_client.cpp
 
-# The development server currently runs on Windows using Python and Flask.
+|-- main.cpp
 
-# 
+|-- network.cpp
 
-# Current structure:
+|-- sensors.cpp
 
-# 
+|-- telemetry.cpp
 
-# server/
+`-- weather.cpp
 
-# |-- app.py
 
-# |-- database.py
 
-# `-- tramuntana.db    # runtime data; ignored by Git
+**Module responsibilities**
 
-# 
 
-# The server:
 
-# 
+*sensors*
 
-# Listens for POST /api/observations
+Initialises the BME280 over I2C and obtains the raw environmental measurements.
 
-# 
 
-# Accepts JSON telemetry from the ESP32
 
-# 
+*weather*
 
-# Stores observations in SQLite
+Defines WeatherReading and calculates derived meteorological values such as dew point and absolute humidity.
 
-# 
 
-# Returns an HTTP success response to the station
 
-# 
+*network*
 
-# The SQLite database stores:
+Connects the ESP32 to Wi-Fi and reports connection information including RSSI.
 
-# 
 
-# Observation ID
 
-# 
+*telemetry*
 
-# Server receipt timestamp
+Converts a WeatherReading into a structured JSON observation.
 
-# 
 
-# Station ID
 
-# 
+*http\_client*
 
-# Temperature
+Sends JSON observations to the Tramuntana server using HTTP POST.
 
-# 
 
-# Relative humidity
 
-# 
+**Weather observations**
 
-# Atmospheric pressure
 
-# 
 
-# Dew point
+A typical observation currently looks like:
 
-# 
 
-# Absolute humidity
 
-# 
+{
 
-# Wi-Fi RSSI
+&#x20; "station\_id": "tramuntana-main-01",
 
-# 
+&#x20; "temperatureC": 24.52,
 
-# The live SQLite database is deliberately excluded from Git.
+&#x20; "humidityPct": 36.4,
 
-# 
+&#x20; "pressureHpa": 1017.1,
 
-# Current status
+&#x20; "dewPointC": 8.6,
 
-# 
+&#x20; "absoluteHumidityGm3": 8.2,
 
-# The following milestones have been completed:
+&#x20; "wifiRssi": -51
 
-# 
+}
 
-# PlatformIO project created
 
-# 
 
-# XIAO ESP32C3 programmed successfully
+The BME280 has been successfully detected on I2C address 0x76.
 
-# 
 
-# USB serial communication confirmed
 
-# 
+**Server**
 
-# I2C bus tested
 
-# 
 
-# BME280 detected at 0x76
+The development server currently runs on Windows using Python and Flask.
 
-# 
 
-# Temperature measurement
 
-# 
+Current structure:
 
-# Relative-humidity measurement
 
-# 
 
-# Atmospheric-pressure measurement
+server/
 
-# 
+|-- app.py
 
-# Dew-point calculation
+|-- database.py
 
-# 
+`-- tramuntana.db    # runtime data; ignored by Git
 
-# Absolute-humidity calculation
 
-# 
 
-# Firmware refactored into modules
+The server:
 
-# 
 
-# Wi-Fi connectivity
 
-# 
+Listens for POST /api/observations
 
-# External XIAO Wi-Fi antenna installed and tested
 
-# 
 
-# JSON telemetry generation
+Accepts JSON telemetry from the ESP32
 
-# 
 
-# HTTP transmission from ESP32 to Windows
 
-# 
+Stores observations in SQLite
 
-# Flask observation receiver
 
-# 
 
-# SQLite observation storage
+Returns an HTTP success response to the station
 
-# 
 
-# The complete working data path is currently:
 
-# 
+The SQLite database stores:
 
-# BME280
 
-# &#x20; |
 
-# &#x20; v
+Observation ID
 
-# XIAO ESP32C3
 
-# &#x20; |
 
-# &#x20; v
+Server receipt timestamp
 
-# WeatherReading
 
-# &#x20; |
 
-# &#x20; v
+Station ID
 
-# JSON
 
-# &#x20; |
 
-# &#x20; | Wi-Fi / HTTP POST
+Temperature
 
-# &#x20; v
 
-# Flask
 
-# &#x20; |
+Relative humidity
 
-# &#x20; v
 
-# SQLite
 
-# 
+Atmospheric pressure
 
-# Next milestones
 
-# 
 
-# Near-term development is expected to include:
+Dew point
 
-# 
 
-# API endpoint for retrieving the latest observation
 
-# 
+Absolute humidity
 
-# Historical observation API
 
-# 
 
-# Initial web dashboard
+Wi-Fi RSSI
 
-# 
 
-# Graphs for temperature, humidity and pressure
 
-# 
+The live SQLite database is deliberately excluded from Git.
 
-# Improved server/station configuration
 
-# 
 
-# Replace development-server IP hard-coding with hostname-based
+Current status
 
-# discovery/configuration
 
-# 
 
-# Deploy the server to the Raspberry Pi 3B+
+The following milestones have been completed:
 
-# 
 
-# Add station/server resilience and error handling
 
-# 
+PlatformIO project created
 
-# Determine outdoor sampling/transmission interval
 
-# 
 
-# ESP32 deep-sleep operation
+XIAO ESP32C3 programmed successfully
 
-# 
 
-# Battery monitoring
 
-# 
+USB serial communication confirmed
 
-# Solar-power system design
 
-# 
 
-# Outdoor enclosure design
+I2C bus tested
 
-# 
 
-# Radiation shield and sensor-placement testing
 
-# 
+BME280 detected at 0x76
 
-# Permanent perfboard build
 
-# 
 
-# Remote LoRa wind-sensor development
+Temperature measurement
 
-# 
 
-# Wi-Fi credentials
 
-# 
+Relative-humidity measurement
 
-# Wi-Fi credentials are stored locally in:
 
-# 
 
-# include/secrets.h
+Atmospheric-pressure measurement
 
-# 
 
-# Example:
 
-# 
+Dew-point calculation
 
-# \#pragma once
 
-# 
 
-# \#define WIFI\_SSID "YOUR\_WIFI\_NAME"
+Absolute-humidity calculation
 
-# \#define WIFI\_PASSWORD "YOUR\_WIFI\_PASSWORD"
 
-# 
 
-# include/secrets.h must not be committed to Git.
+Firmware refactored into modules
 
-# 
 
-# The repository .gitignore should include:
 
-# 
+Wi-Fi connectivity
 
-# include/secrets.h
 
-# server/tramuntana.db
 
-# 
+External XIAO Wi-Fi antenna installed and tested
 
-# Development environment
 
-# 
 
-# Firmware:
+JSON telemetry generation
 
-# 
 
-# Visual Studio Code
 
-# 
+HTTP transmission from ESP32 to Windows
 
-# PlatformIO
 
-# 
 
-# Arduino framework
+Flask observation receiver
 
-# 
 
-# Espressif ESP32 platform
 
-# 
+SQLite observation storage
 
-# Server:
 
-# 
 
-# Python
+The complete working data path is currently:
 
-# 
 
-# Flask
 
-# 
+BME280
 
-# SQLite
+&#x20; |
 
-# 
+&#x20; v
 
-# Philosophy
+XIAO ESP32C3
 
-# 
+&#x20; |
 
-# Tramuntana is being developed incrementally. Each layer is tested before
+&#x20; v
 
-# the next is added:
+WeatherReading
 
-# 
+&#x20; |
 
-# sensor
+&#x20; v
 
-# &#x20; -> measurement
+JSON
 
-# &#x20; -> derived weather data
+&#x20; |
 
-# &#x20; -> structured telemetry
+&#x20; | Wi-Fi / HTTP POST
 
-# &#x20; -> network transport
+&#x20; v
 
-# &#x20; -> server
+Flask
 
-# &#x20; -> database
+&#x20; |
 
-# &#x20; -> API
+&#x20; v
 
-# &#x20; -> dashboard
+SQLite
 
-# &#x20; -> low-power operation
 
-# &#x20; -> permanent outdoor hardware
 
-# 
+Next milestones
 
-# This keeps the project understandable, testable and inexpensive while
 
-# building toward a genuinely useful standalone weather station.
+
+Near-term development is expected to include:
+
+
+
+API endpoint for retrieving the latest observation
+
+
+
+Historical observation API
+
+
+
+Initial web dashboard
+
+
+
+Graphs for temperature, humidity and pressure
+
+
+
+Improved server/station configuration
+
+
+
+Replace development-server IP hard-coding with hostname-based
+
+discovery/configuration
+
+
+
+Deploy the server to the Raspberry Pi 3B+
+
+
+
+Add station/server resilience and error handling
+
+
+
+Determine outdoor sampling/transmission interval
+
+
+
+ESP32 deep-sleep operation
+
+
+
+Battery monitoring
+
+
+
+Solar-power system design
+
+
+
+Outdoor enclosure design
+
+
+
+Radiation shield and sensor-placement testing
+
+
+
+Permanent perfboard build
+
+
+
+Remote LoRa wind-sensor development
+
+
+
+Wi-Fi credentials
+
+
+
+Wi-Fi credentials are stored locally in:
+
+
+
+include/secrets.h
+
+
+
+Example:
+
+
+
+\#pragma once
+
+
+
+\#define WIFI\_SSID "YOUR\_WIFI\_NAME"
+
+\#define WIFI\_PASSWORD "YOUR\_WIFI\_PASSWORD"
+
+
+
+include/secrets.h must not be committed to Git.
+
+
+
+The repository .gitignore should include:
+
+
+
+include/secrets.h
+
+server/tramuntana.db
+
+
+
+Development environment
+
+
+
+Firmware:
+
+
+
+Visual Studio Code
+
+
+
+PlatformIO
+
+
+
+Arduino framework
+
+
+
+Espressif ESP32 platform
+
+
+
+Server:
+
+
+
+Python
+
+
+
+Flask
+
+
+
+SQLite
+
+
+
+Philosophy
+
+
+
+Tramuntana is being developed incrementally. Each layer is tested before
+
+the next is added:
+
+
+
+sensor
+
+&#x20; -> measurement
+
+&#x20; -> derived weather data
+
+&#x20; -> structured telemetry
+
+&#x20; -> network transport
+
+&#x20; -> server
+
+&#x20; -> database
+
+&#x20; -> API
+
+&#x20; -> dashboard
+
+&#x20; -> low-power operation
+
+&#x20; -> permanent outdoor hardware
+
+
+
+This keeps the project understandable, testable and inexpensive while
+
+building toward a genuinely useful standalone weather station.
 

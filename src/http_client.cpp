@@ -3,9 +3,7 @@
 #include <HTTPClient.h>
 
 #include "http_client.h"
-
-static const char* SERVER_URL =
-    "http://192.168.68.67:5000/api/observations";
+#include "config.h"
 
 bool sendObservation(const String& json) {
     if (WiFi.status() != WL_CONNECTED) {
@@ -13,9 +11,19 @@ bool sendObservation(const String& json) {
         return false;
     }
 
+    String serverUrl =
+        String("http://") +
+        SERVER_HOST +
+        ":" +
+        SERVER_PORT +
+        OBSERVATION_PATH;
+
+    Serial.print("Sending observation to: ");
+    Serial.println(serverUrl);
+
     HTTPClient http;
 
-    http.begin(SERVER_URL);
+    http.begin(serverUrl);
     http.addHeader("Content-Type", "application/json");
 
     int responseCode = http.POST(json);
@@ -25,7 +33,10 @@ bool sendObservation(const String& json) {
         Serial.println(responseCode);
 
         String responseBody = http.getString();
-        Serial.println(responseBody);
+
+        if (responseBody.length() > 0) {
+            Serial.println(responseBody);
+        }
 
         http.end();
 
