@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 
 from database import (
     get_latest_observation,
@@ -36,6 +36,9 @@ def latest_observation():
 
     return jsonify(observation)
 
+@app.get("/")
+def dashboard():
+    return render_template("dashboard.html")
 
 if __name__ == "__main__":
     app.run(
