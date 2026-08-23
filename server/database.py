@@ -79,3 +79,28 @@ def get_latest_observation():
             return None
 
         return dict(row)
+
+def get_observation_history(hours=24):
+    with get_connection() as connection:
+        connection.row_factory = sqlite3.Row
+
+        rows = connection.execute(
+            """
+            SELECT
+                id,
+                received_at,
+                station_id,
+                temperature_c,
+                humidity_pct,
+                pressure_hpa,
+                dew_point_c,
+                absolute_humidity_gm3,
+                wifi_rssi
+            FROM observations
+            WHERE received_at >= datetime('now', ?)
+            ORDER BY received_at ASC
+            """,
+            (f"-{hours} hours",),
+        ).fetchall()
+
+        return [dict(row) for row in rows]

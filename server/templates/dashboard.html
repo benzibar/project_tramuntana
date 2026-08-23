@@ -40,6 +40,26 @@
             margin-top: 8px;
         }
 
+        .chart-card {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        select {
+            padding: 8px;
+            margin-left: 5px;
+        }
+
         #updated {
             margin-top: 25px;
             color: #666;
@@ -85,9 +105,35 @@
 
     </div>
 
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 id="chartTitle">Temperature</h2>
+
+            <div>
+                <select id="metricSelect">
+                    <option value="temperature_c">Temperature</option>
+                    <option value="humidity_pct">Humidity</option>
+                    <option value="pressure_hpa">Pressure</option>
+                </select>
+
+                <select id="rangeSelect">
+                    <option value="1">1 hour</option>
+                    <option value="6">6 hours</option>
+                    <option value="24" selected>24 hours</option>
+                    <option value="168">7 days</option>
+                    <option value="720">30 days</option>
+                </select>
+            </div>
+        </div>
+
+        <canvas id="historyChart"></canvas>
+    </div>
+
     <div id="updated">
         Waiting for observation...
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
         async function updateDashboard() {
@@ -116,9 +162,124 @@
                 "Last observation: " + data.received_at;
         }
 
+        let historyChart;
+
+        const metrics = {
+            temperature_c: {
+                title: "Temperature",
+                unit: "°C"
+            },
+
+            humidity_pct: {
+                title: "Relative Humidity",
+                unit: "%"
+            },
+
+            pressure_hpa: {
+                title: "Atmospheric Pressure",
+                unit: "hPa"
+            }
+        };
+
+
+        async function updateHistoryChart() {
+            const metric =
+                document.getElementById("metricSelect").value;
+
+            const hours =
+                document.getElementById("rangeSelect").value;
+
+            const response =
+                await fetch(
+                    `/api/observations/history?hours=${hours}`
+                );
+
+            const observations = await response.json();
+
+            const metricInfo = metrics[metric];
+
+            const labels = observations.map(observation => {
+                const timestamp =
+                    new Date(observation.received_at + " UTC");
+
+                return timestamp.toLocaleString([], {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+            });
+
+            const values =
+                observations.map(observation => observation[metric]);
+
+            document.getElementById("chartTitle").textContent =
+                `${metricInfo.title} — Last ${formatRange(hours)}`;
+
+            if (historyChart) {
+                historyChart.destroy();
+            }
+
+            const context =
+                document.getElementById("historyChart");
+
+            historyChart = new Chart(context, {
+                type: "line",
+
+                data: {
+                    labels: labels,
+
+                    datasets: [{
+                        label: `${metricInfo.title} (${metricInfo.unit})`,
+                        data: values,
+                        tension: 0.2,
+                        pointRadius: 1
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: metricInfo.unit
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        function formatRange(hours) {
+            const value = Number(hours);
+
+            if (value < 24) {
+                return `${value} Hour${value === 1 ? "" : "s"}`;
+            }
+
+            const days = value / 24;
+
+            return `${days} Day${days === 1 ? "" : "s"}`;
+        }
+
+
+        document
+            .getElementById("metricSelect")
+            .addEventListener("change", updateHistoryChart);
+
+        document
+            .getElementById("rangeSelect")
+            .addEventListener("change", updateHistoryChart);
+
         updateDashboard();
+        updateHistoryChart();
 
         setInterval(updateDashboard, 10000);
+        setInterval(updateHistoryChart, 60000);
+
     </script>
 
 </body>
